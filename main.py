@@ -16,8 +16,16 @@ ENTRY_TEXT = "hotfix: Monday's outage was the health check passing all weekend b
 # health check is a real failure mode), quick to read in one glance,
 # and fresher than the usual Friday-deploy excuse.
 
+# The bounty gates the entry at 200 characters; fail loudly instead of
+# silently submitting an over-long line if the text is ever edited.
+MAX_ENTRY_CHARS = 200
+
 
 def main():
+    if len(ENTRY_TEXT) > MAX_ENTRY_CHARS:
+        raise ValueError(
+            f"entry is {len(ENTRY_TEXT)} characters, over the {MAX_ENTRY_CHARS} gate"
+        )
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
